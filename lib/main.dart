@@ -1,108 +1,53 @@
-import 'package:flutter/material.dart';
-
-// ============================================================
-// main.dart
-// Lab 1: Demo toàn bộ chức năng của lớp Product
-// ============================================================
-
 import 'product.dart';
+import 'product_dao.dart';
 
 void main() {
-  // ─────────────────────────────────────
-  // 1. HIỂN THỊ danh sách ban đầu
-  // ─────────────────────────────────────
-  print('\n>>> 1. HIỂN THỊ DANH SÁCH BAN ĐẦU');
-  Product.displayAll();
+  final dao = ProductDAO();
 
-  // ─────────────────────────────────────
-  // 2. THÊM sản phẩm
-  // ─────────────────────────────────────
+  print('\n>>> 1. HIỂN THỊ BAN ĐẦU');
+  dao.displayAll();
+
   print('\n>>> 2. THÊM SẢN PHẨM');
-  Product.addProduct(
-    Product(id: 6, name: 'Dép lào', image: 'dep.jpg', price: 80000),
-  );
-  Product.addProduct(
-    Product(id: 7, name: 'Áo khoác', image: 'ao_khoac.jpg', price: 420000),
-  );
-  // Thêm trùng ID → báo lỗi
-  Product.addProduct(
-    Product(id: 1, name: 'Test trùng', image: 'test.jpg', price: 999),
-  );
+  dao.add(Product(id: 6, name: 'Dép lào',   image: 'dep.jpg',      price: 80000));
+  dao.add(Product(id: 7, name: 'Áo khoác',  image: 'ao_khoac.jpg', price: 420000));
+  dao.add(Product(id: 1, name: 'Test trùng',image: 'test.jpg',      price: 999));  // trùng ID
 
-  // ─────────────────────────────────────
-  // 3. HIỂN THỊ sau khi thêm
-  // ─────────────────────────────────────
-  print('\n>>> 3. DANH SÁCH SAU KHI THÊM');
-  Product.displayAll();
+  print('\n>>> 3. FACTORY — tạo từ JSON');
+  var p = Product.fromJson({'id': 8, 'name': 'Balo', 'image': 'balo.jpg', 'price': 330000});
+  print('Từ JSON: $p');
+  dao.add(p);
 
-  // ─────────────────────────────────────
-  // 4. SỬA sản phẩm
-  // ─────────────────────────────────────
-  print('\n>>> 4. SỬA SẢN PHẨM (ID = 1)');
-  Product.updateProduct(1, newName: 'Áo thun cao cấp', newPrice: 200000);
+  print('\n>>> 4. CONST CONSTRUCTOR');
+  const fixedProduct = Product.constant(id: 99, name: 'Hàng mẫu', image: 'mau.jpg', price: 0);
+  print('Const product: $fixedProduct');
 
-  // Sửa ID không tồn tại → báo lỗi
-  print('\n>>> 4b. SỬA SẢN PHẨM (ID = 99) — không tồn tại');
-  Product.updateProduct(99, newName: 'Test');
+  print('\n>>> 5. SỬA SẢN PHẨM (ID = 1, dùng copyWith)');
+  var old = dao.findById(1);
+  if (old != null) {
+    dao.edit(old.copyWith(name: 'Áo thun cao cấp', price: 200000));
+  }
 
-  // ─────────────────────────────────────
-  // 5. TÌM KIẾM theo tên
-  // ─────────────────────────────────────
-  print('\n>>> 5. TÌM KIẾM THEO TÊN "áo"');
-  Product.searchByName('áo');
+  print('\n>>> 6. TÌM KIẾM THEO TÊN "áo"');
+  var results = dao.searchByName('áo');
+  results.forEach(print);
 
-  // ─────────────────────────────────────
-  // 6. TÌM KIẾM theo ID
-  // ─────────────────────────────────────
-  print('\n>>> 6. TÌM KIẾM THEO ID = 3');
-  Product.searchById(3);
+  print('\n>>> 7. TÌM THEO ID = 3');
+  print(dao.findById(3) ?? 'Không tìm thấy');
 
-  // ─────────────────────────────────────
-  // 7. TÌM KIẾM theo khoảng giá
-  // ─────────────────────────────────────
-  print('\n>>> 7. TÌM KIẾM THEO KHOẢNG GIÁ (100.000đ - 300.000đ)');
-  Product.searchByPriceRange(100000, 300000);
+  print('\n>>> 8. TÌM THEO KHOẢNG GIÁ 100k–300k');
+  dao.searchByPriceRange(100000, 300000).forEach(print);
 
-  // ─────────────────────────────────────
-  // 8. SẮP XẾP theo giá tăng dần
-  // ─────────────────────────────────────
-  print('\n>>> 8. SẮP XẾP THEO GIÁ TĂNG DẦN');
-  Product.sortByPrice(ascending: true);
-  Product.displayAll();
+  print('\n>>> 9. TĂNG GIÁ 10%');
+  dao.increasePrice();
+  dao.displayAll();
 
-  // ─────────────────────────────────────
-  // 9. SẮP XẾP theo giá giảm dần
-  // ─────────────────────────────────────
-  print('\n>>> 9. SẮP XẾP THEO GIÁ GIẢM DẦN');
-  Product.sortByPrice(ascending: false);
-  Product.displayAll();
+  print('\n>>> 10. SẮP XẾP THEO GIÁ TĂNG DẦN');
+  dao.sortByPrice(ascending: true);
+  dao.displayAll();
 
-  // ─────────────────────────────────────
-  // 10. SẮP XẾP theo tên A→Z
-  // ─────────────────────────────────────
-  print('\n>>> 10. SẮP XẾP THEO TÊN A→Z');
-  Product.sortByName();
-  Product.displayAll();
+  print('\n>>> 11. XÓA ID = 4');
+  dao.delete(4);
 
-  // ─────────────────────────────────────
-  // 11. XÓA sản phẩm
-  // ─────────────────────────────────────
-  print('\n>>> 11. XÓA SẢN PHẨM (ID = 4)');
-  Product.deleteProduct(4);
-
-  // Xóa ID không tồn tại → báo lỗi
-  print('\n>>> 11b. XÓA SẢN PHẨM (ID = 99) — không tồn tại');
-  Product.deleteProduct(99);
-
-  // ─────────────────────────────────────
-  // 12. DANH SÁCH CUỐI CÙNG
-  // ─────────────────────────────────────
-  print('\n>>> 12. DANH SÁCH CUỐI CÙNG');
-  Product.displayAll();
-
-  // ─────────────────────────────────────
-  // 13. THỐNG KÊ
-  // ─────────────────────────────────────
-  print('\n>>> 13. THỐNG KÊ');
-  Product.statistics();
+  print('\n>>> 12. THỐNG KÊ CUỐI');
+  dao.statistics();
 }
